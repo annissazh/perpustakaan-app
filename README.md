@@ -155,6 +155,6 @@ Aplikasi telah melalui pengujian fungsional, validasi form, autentikasi/otorisas
 
 Proyek ini disusun untuk memenuhi tugas UAS mata kuliah **Pemrograman Web Framework (SYS61645)** — Program Studi S1 Sistem Informasi, Fakultas Ilmu Komputer, Universitas Singaperbangsa Karawang:
 
-- **Nama Anggota 1** — NPM
-- **Nama Anggota 2** — NPM
-- **Nama Anggota 3** — NPM
+- **Nurul Annissa Azzahra**
+- **Muhammad Syifaaur Rahman**
+- **Muhammad Luthfi Ramadhan**
