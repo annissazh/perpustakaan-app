@@ -31,7 +31,6 @@ class UpdateBookRequest extends FormRequest
             'isbn' => ['required', 'string', 'max:255', Rule::unique('books', 'isbn')->ignore($book->id)],
             'published_year' => ['required', 'integer', 'min:1900', 'max:'.(now()->year + 1)],
             'total_stock' => ['required', 'integer', 'min:'.max(1, $borrowedCopies), 'max:999'],
-            'fine_per_day' => ['nullable', 'integer', 'min:0', 'max:1000000'],
             'cover_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
         ];
     }
@@ -55,7 +54,6 @@ class UpdateBookRequest extends FormRequest
             'total_stock.required' => 'Stok total wajib diisi.',
             'total_stock.min' => 'Stok total tidak boleh lebih kecil dari jumlah buku yang sedang dipinjam.',
             'total_stock.max' => 'Stok total maksimal 999 eksemplar.',
-            'fine_per_day.min' => 'Denda per hari tidak boleh negatif.',
             'cover_image.image' => 'Sampul harus berupa gambar.',
             'cover_image.mimes' => 'Format sampul harus JPG, JPEG, PNG, atau WEBP.',
             'cover_image.max' => 'Ukuran sampul maksimal 2MB.',
@@ -71,7 +69,6 @@ class UpdateBookRequest extends FormRequest
             'category_id' => 'kategori',
             'published_year' => 'tahun terbit',
             'total_stock' => 'stok total',
-            'fine_per_day' => 'denda per hari',
             'cover_image' => 'sampul buku',
         ];
     }

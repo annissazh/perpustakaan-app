@@ -34,7 +34,6 @@ class BookFactory extends Factory
             'published_year' => fake()->numberBetween(2000, (int) now()->year),
             'total_stock' => $totalStock,
             'available_stock' => $totalStock,
-            'fine_per_day' => fake()->numberBetween(500, 5000),
         ];
     }
 

@@ -5,7 +5,6 @@ namespace App\Actions;
 use App\Enums\BorrowingStatus;
 use App\Models\Book;
 use App\Models\Borrowing;
-use App\Models\SystemSetting;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -13,13 +12,10 @@ class ReturnBook
 {
     /**
      * Proses pengembalian (atau pencatatan buku hilang) dalam satu transaksi.
-     *
-     * Keterlambatan dihitung dari selisih tanggal (bukan jam) sehingga buku
-     * yang dikembalikan tepat pada tanggal tenggat tidak incurs denda.
      */
-    public function handle(Borrowing $borrowing, BorrowingStatus $status, ?int $lostFineAmount = null): Borrowing
+    public function handle(Borrowing $borrowing, BorrowingStatus $status): Borrowing
     {
-        return DB::transaction(function () use ($borrowing, $status, $lostFineAmount): Borrowing {
+        return DB::transaction(function () use ($borrowing, $status): Borrowing {
             /** @var Borrowing $borrowing */
             $borrowing = Borrowing::query()
                 ->whereKey($borrowing->id)
@@ -38,26 +34,14 @@ class ReturnBook
                 ]);
             }
 
-            $returnDate = now()->startOfDay();
-            $dueDate = $borrowing->due_date?->copy()->startOfDay() ?? $returnDate->copy();
-            $lateDays = max(0, (int) $dueDate->diffInDays($returnDate));
-            $fineAmount = 0;
-
-            if ($status === BorrowingStatus::Lost) {
-                $fineAmount = $lostFineAmount ?? SystemSetting::getInt('denda_buku_hilang', 50000);
-            } else {
-                $finePerDay = $book?->fine_per_day ?? SystemSetting::getInt('denda_per_hari', 1000);
-                $fineAmount = $lateDays * (int) $finePerDay;
-
+            if ($status !== BorrowingStatus::Lost) {
                 // Buku fisik kembali ke rak, sehingga stok tersedia bertambah satu.
                 $book?->increment('available_stock');
             }
 
             $borrowing->update([
-                'return_date' => $returnDate,
+                'return_date' => now()->startOfDay(),
                 'status' => $status,
-                'late_days' => $lateDays,
-                'fine_amount' => $fineAmount,
             ]);
 
             return $borrowing->refresh();

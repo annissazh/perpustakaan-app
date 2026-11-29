@@ -27,7 +27,6 @@ class Book extends Model
         'isbn',
         'published_year',
         'total_stock',
-        'fine_per_day',
         'cover_image',
     ];
 
@@ -40,7 +39,6 @@ class Book extends Model
             'published_year' => 'integer',
             'total_stock' => 'integer',
             'available_stock' => 'integer',
-            'fine_per_day' => 'integer',
         ];
     }
 

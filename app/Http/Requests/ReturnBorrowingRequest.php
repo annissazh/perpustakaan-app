@@ -23,7 +23,6 @@ class ReturnBorrowingRequest extends FormRequest
                 'required',
                 Rule::in([BorrowingStatus::Returned->value, BorrowingStatus::Lost->value]),
             ],
-            'lost_fine_amount' => ['nullable', 'integer', 'min:0', 'max:100000000'],
         ];
     }
 
@@ -35,8 +34,6 @@ class ReturnBorrowingRequest extends FormRequest
         return [
             'status.required' => 'Status pengembalian wajib dipilih.',
             'status.in' => 'Status pengembalian tidak valid.',
-            'lost_fine_amount.integer' => 'Denda buku hilang harus berupa angka.',
-            'lost_fine_amount.min' => 'Denda buku hilang tidak boleh negatif.',
         ];
     }
 
@@ -47,7 +44,6 @@ class ReturnBorrowingRequest extends FormRequest
     {
         return [
             'status' => 'status pengembalian',
-            'lost_fine_amount' => 'denda buku hilang',
         ];
     }
 }

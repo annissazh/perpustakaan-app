@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::table('borrowings', function (Blueprint $table) {
             // Tanggal pengingat jatuh tempo terakhir yang sudah dikirim.
-            $table->timestamp('reminder_sent_at')->nullable()->after('fine_amount');
+            $table->timestamp('reminder_sent_at')->nullable()->after('status');
         });
     }
 

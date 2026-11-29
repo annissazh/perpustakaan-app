@@ -27,9 +27,7 @@ class Borrowing extends Model
         'extension_count',
         'extended_at',
         'return_date',
-        'late_days',
         'status',
-        'fine_amount',
     ];
 
     /**
@@ -44,8 +42,6 @@ class Borrowing extends Model
             'duration_days' => 'integer',
             'extension_count' => 'integer',
             'extended_at' => 'datetime',
-            'late_days' => 'integer',
-            'fine_amount' => 'integer',
             'status' => BorrowingStatus::class,
         ];
     }

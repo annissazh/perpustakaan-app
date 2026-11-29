@@ -43,7 +43,6 @@ it('merender halaman staf dengan data lengkap', function () {
         'member_id' => $member->id,
         'book_id' => $book->id,
         'status' => BorrowingStatus::Overdue,
-        'fine_amount' => 5000,
     ]);
 
     foreach (['dashboard', 'borrowings.index',

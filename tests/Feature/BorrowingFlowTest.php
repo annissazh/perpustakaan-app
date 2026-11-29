@@ -124,10 +124,12 @@ it('menolak peminjaman jika member_id tidak terdaftar di tabel members', functio
         ->assertSessionHasErrors('member_id');
 });
 
-it('tidak menghasilkan denda saat pengembalian tepat waktu', function () {
+it('mengembalikan stok buku saat pengembalian berhasil', function () {
     $petugas = User::factory()->petugas()->create();
+    $book = Book::factory()->create(['total_stock' => 2, 'available_stock' => 1]);
     $borrowing = Borrowing::factory()->create([
         'admin_id' => $petugas->id,
+        'book_id' => $book->id,
         'due_date' => now()->startOfDay(),
     ]);
 
@@ -138,26 +140,8 @@ it('tidak menghasilkan denda saat pengembalian tepat waktu', function () {
     $borrowing->refresh();
 
     expect($borrowing->status)->toBe(BorrowingStatus::Returned)
-        ->and($borrowing->fine_amount)->toBe(0)
-        ->and($borrowing->late_days)->toBe(0);
-});
-
-it('menghitung denda keterlambatan per hari', function () {
-    $petugas = User::factory()->petugas()->create();
-    $book = Book::factory()->create(['fine_per_day' => 1000]);
-    $borrowing = Borrowing::factory()->create([
-        'admin_id' => $petugas->id,
-        'book_id' => $book->id,
-        'due_date' => now()->startOfDay()->subDays(3),
-    ]);
-
-    $this->actingAs($petugas)
-        ->post(route('borrowings.return', $borrowing), ['status' => 'returned']);
-
-    $borrowing->refresh();
-
-    expect($borrowing->late_days)->toBe(3)
-        ->and($borrowing->fine_amount)->toBe(3000);
+        ->and($borrowing->return_date)->not->toBeNull()
+        ->and($book->fresh()->available_stock)->toBe(2);
 });
 
 it('tidak mengembalikan stok untuk buku yang hilang', function () {
@@ -171,13 +155,11 @@ it('tidak mengembalikan stok untuk buku yang hilang', function () {
     $this->actingAs($petugas)
         ->post(route('borrowings.return', $borrowing), [
             'status' => 'lost',
-            'lost_fine_amount' => 50000,
         ]);
 
     $borrowing->refresh();
 
     expect($borrowing->status)->toBe(BorrowingStatus::Lost)
-        ->and($borrowing->fine_amount)->toBe(50000)
         ->and($book->fresh()->available_stock)->toBe(1);
 });
 

@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\BorrowingStatus;
 use App\Models\Book;
 use App\Models\Borrowing;
 use App\Models\Member;
@@ -59,9 +60,9 @@ it('tamu tidak dapat memperpanjang peminjaman', function () {
     expect($borrowing->refresh()->extension_count)->toBe(0);
 });
 
-it('pengembalian terlambat tetap menghitung fine_amount', function () {
+it('pengembalian terlambat tetap memproses status kembali dan stok buku tanpa denda', function () {
     $petugas = User::factory()->petugas()->create();
-    $book = Book::factory()->create(['fine_per_day' => 2000, 'total_stock' => 2, 'available_stock' => 1]);
+    $book = Book::factory()->create(['total_stock' => 2, 'available_stock' => 1]);
     $borrowing = Borrowing::factory()->create([
         'book_id' => $book->id,
         'due_date' => now()->startOfDay()->subDays(3),
@@ -71,8 +72,9 @@ it('pengembalian terlambat tetap menghitung fine_amount', function () {
         ->post(route('borrowings.return', $borrowing), ['status' => 'returned'])
         ->assertRedirect(route('borrowings.index'));
 
-    expect($borrowing->refresh()->fine_amount)->toBe(6000)
-        ->and($borrowing->late_days)->toBe(3);
+    expect($borrowing->refresh()->status)->toBe(BorrowingStatus::Returned)
+        ->and($borrowing->return_date)->not->toBeNull()
+        ->and($book->fresh()->available_stock)->toBe(2);
 });
 
 it('menolak penghapusan anggota yang masih memiliki peminjaman', function () {

@@ -22,7 +22,6 @@ return new class extends Migration
             $table->date('return_date')->nullable();
             
             $table->enum('status', ['borrowed', 'returned', 'overdue', 'lost'])->default('borrowed');
-            $table->integer('fine_amount')->nullable();
             $table->timestamps();
         });
     }

@@ -59,27 +59,6 @@ it('halaman pengaturan admin tidak memuat bagian aturan denda', function () {
         ->assertSee('Identitas Perpustakaan', false);
 });
 
-it('menyimpan pengaturan tidak mengubah nilai denda yang sudah ada di database', function () {
-    SystemSetting::set('denda_per_hari', 2000);
-    SystemSetting::set('denda_buku_hilang', 50000);
-
-    $admin = User::factory()->admin()->create();
-
-    $this->actingAs($admin)
-        ->put(route('settings.update'), [
-            'maksimal_hari_pinjam' => 10,
-            'nama_perpustakaan' => 'Perpus Kota',
-            'maksimal_buku_anggota' => 4,
-            'hari_pengingat' => 2,
-            'maksimal_perpanjangan' => 2,
-            'durasi_perpanjangan' => 7,
-        ])
-        ->assertRedirect(route('settings.index'));
-
-    expect(SystemSetting::getInt('denda_per_hari', 0))->toBe(2000)
-        ->and(SystemSetting::getInt('denda_buku_hilang', 0))->toBe(50000);
-});
-
 it('menolak petugas menyimpan pengaturan sistem', function () {
     $petugas = User::factory()->petugas()->create();
 

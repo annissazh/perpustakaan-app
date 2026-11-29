@@ -41,9 +41,7 @@ class DatabaseSeeder extends Seeder
 
         // 3. Membuat pengaturan sistem awal.
         $settings = [
-            'denda_per_hari' => '2000',        // Denda Rp2.000 per hari terlambat.
             'maksimal_hari_pinjam' => '30',    // Durasi peminjaman 1-30 hari.
-            'denda_buku_hilang' => '50000',    // Denda baku untuk buku yang hilang.
         ];
 
         foreach ($settings as $key => $value) {

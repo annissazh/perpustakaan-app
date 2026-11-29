@@ -53,11 +53,12 @@ class BorrowingController extends Controller
             'selesai' => BorrowingFilter::make($filters)
                 ->apply(Borrowing::query()->where('status', BorrowingStatus::Returned))
                 ->count(),
-            // Transaksi yang sudah lewat tenggat dihitung dari tanggal
-            // kembali, bukan dari kolom status, karena status "overdue"
-            // hanya dipakai oleh data lama.
+            // Transaksi yang sudah lewat tenggat dihitung dengan membandingkan
+            // tanggal kembali (return_date) terhadap tanggal jatuh tempo (due_date).
             'telat_dikembalikan' => BorrowingFilter::make($filters)
-                ->apply(Borrowing::query()->where('late_days', '>', 0))
+                ->apply(Borrowing::query()
+                    ->whereNotNull('return_date')
+                    ->whereColumn('return_date', '>', 'due_date'))
                 ->count(),
         ];
 
@@ -108,15 +109,11 @@ class BorrowingController extends Controller
     ): RedirectResponse {
         $status = BorrowingStatus::from($request->string('status')->toString());
 
-        $updated = $returnBook->handle(
-            $borrowing,
-            $status,
-            $request->filled('lost_fine_amount') ? $request->integer('lost_fine_amount') : null
-        );
+        $returnBook->handle($borrowing, $status);
 
-        $message = $updated->fine_amount > 0
-            ? 'Status transaksi diperbarui. Terdapat tagihan/denda sebesar Rp'.number_format($updated->fine_amount, 0, ',', '.')
-            : 'Buku berhasil dikembalikan tepat waktu.';
+        $message = $status === BorrowingStatus::Lost
+            ? 'Status buku diperbarui menjadi hilang.'
+            : 'Buku berhasil dikembalikan.';
 
         return redirect()->route('borrowings.index')
             ->with('success', $message);

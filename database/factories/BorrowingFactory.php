@@ -31,9 +31,7 @@ class BorrowingFactory extends Factory
             'due_date' => $borrowDate->copy()->addDays(7),
             'duration_days' => 7,
             'return_date' => null,
-            'late_days' => 0,
             'status' => BorrowingStatus::Borrowed->value,
-            'fine_amount' => 0,
         ];
     }
 
