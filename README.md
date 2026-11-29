@@ -1,83 +1,160 @@
-# PerpusApp — Sistem Informasi Manajemen Perpustakaan
+# Sistem Informasi Perpustakaan (`perpus_app`)
 
-**PerpusApp** adalah aplikasi web manajemen perpustakaan berbasis **Laravel** dengan arsitektur **MVC (Model-View-Controller)**, **Eloquent ORM**, serta kontrol akses berbasis peran (**Role-Based Access Control**). Aplikasi ini dioperasikan oleh **Admin** dan **Petugas**, sementara anggota perpustakaan dikelola sebagai data pada tabel `members`.
-
----
-
-## Tim Pengembang (Kelas 5D)
-* **Nurul Annissa Azzahra**
-* **Muhammad Syifaaur Rahman**
-* **Muhammad Luthfi Ramadhan**
+Aplikasi web berbasis **Laravel** yang dikembangkan untuk mengelola operasional perpustakaan secara digital, mencakup manajemen kategori, data buku, data anggota, serta transaksi peminjaman dan pengembalian buku yang dilengkapi validasi stok otomatis dan pembagian hak akses berbasis peran (*role*).
 
 ---
 
-## Fitur & Hak Akses (Role)
+## Deskripsi Proyek
 
-### 1. Admin
-* Login, Logout, & **Profil Saya**
-* **Dashboard Statistik:** Menampilkan 4 statistik wajib (Total Koleksi/Judul Buku, Jumlah Stok Buku, Jumlah Member, Sedang Dipinjam), panel keterlambatan, dan grafik peminjaman.
-* **Manajemen User:** CRUD penuh akun pengguna sistem (`admin` dan `petugas`).
-* **Kategori Buku:** CRUD penuh kategori buku (tambah, lihat, edit, hapus).
-* **Data Buku:** CRUD penuh koleksi buku, detail buku, upload sampul buku, serta sinkronisasi stok otomatis.
-* **Data Anggota:** CRUD penuh data anggota beserta detail profil dan riwayat peminjamannya.
-* **Sirkulasi:** Mencatat transaksi peminjaman, pengembalian, perpanjangan, perhitungan denda keterlambatan/buku hilang otomatis, filter transaksi, serta ekspor laporan PDF dan CSV.
-* **Pengaturan Sistem:** Mengatur maksimal hari pinjam, maksimal buku aktif per anggota, dan batas perpanjangan.
-
-### 2. Petugas
-* Login, Logout, **Dashboard Statistik**, & **Profil Saya**.
-* **Kategori Buku:** Melihat daftar kategori buku (*Read-Only*).
-* **Data Buku:** CRUD penuh koleksi buku, detail buku, dan manajemen stok.
-* **Data Anggota:** CRUD penuh data anggota dan detail riwayat peminjaman anggota.
-* **Sirkulasi:** Mengelola transaksi peminjaman, pengembalian, perpanjangan, pencatatan denda keterlambatan/buku hilang, serta ekspor laporan sirkulasi PDF dan CSV.
+Sistem Informasi Perpustakaan (`perpus_app`) bertujuan untuk mempermudah proses pencatatan sirkulasi buku dan inventaris perpustakaan. Aplikasi ini memastikan setiap transaksi peminjaman mematuhi batas ketersediaan stok buku, mencatat riwayat pengembalian secara akurat, serta membatasi akses pengelolaan pengguna berdasarkan otorisasi peran pengguna.
 
 ---
 
-## Akun Demo (Hasil Seeder)
+## Fitur Utama Aplikasi
 
-| Role | Email | Password |
-|---|---|---|
-| **Admin** | `admin@perpus.com` | `password123` |
-| **Petugas** | `petugas@perpus.com` | `password123` |
+- **Autentikasi Pengguna:** Login dan logout berbasis sesi Laravel.
+- **Dashboard:** Menampilkan ringkasan statistik jumlah buku, kategori, anggota, dan transaksi peminjaman aktif.
+- **Pengelolaan Kategori:** Tambah, lihat, ubah, dan hapus data kategori buku.
+- **Pengelolaan Buku:** Manajemen katalog buku lengkap dengan kategori dan jumlah stok.
+- **Pengelolaan Anggota:** Manajemen data anggota perpustakaan yang berhak melakukan peminjaman.
+- **Transaksi Peminjaman & Pengembalian:**
+  - Pencatatan peminjaman buku dengan validasi stok tersedia.
+  - Pengurangan stok buku secara otomatis saat transaksi peminjaman disimpan.
+  - Pencatatan tanggal pengembalian (`return_date`), perubahan status transaksi menjadi `returned`, dan penambahan stok buku kembali secara otomatis.
+  - Perlindungan sistem agar transaksi yang sudah berstatus `returned` tidak dapat diproses ulang.
+- **Manajemen Hak Akses (Authorization):**
+  - **Admin:** Akses penuh ke seluruh modul operasional perpustakaan serta pengelolaan akun pengguna (`users`).
+  - **Petugas:** Akses operasional perpustakaan (kategori, buku, anggota, peminjaman, dan pengembalian) tanpa akses ke pengelolaan akun pengguna.
 
 ---
 
 ## Teknologi yang Digunakan
-* **Backend:** PHP 8.4, Laravel Framework
-* **Database:** MySQL (Eloquent ORM & Migrations)
-* **Frontend:** Blade, Tailwind CSS v4, Bootstrap 5, tema PerpusApp kustom
-* **Library Tambahan:** `barryvdh/laravel-dompdf` (Ekspor Laporan Sirkulasi PDF)
+
+- **Bahasa Pemrograman:** PHP 8.4
+- **Framework:** Laravel 13
+- **Database:** MySQL / SQLite
+- **Dependency Manager:** Composer 2.10
+- **Frontend:** HTML, CSS, dan Laravel Blade
+- **Testing:** Pest / PHPUnit
 
 ---
 
-## Struktur Tabel Database
-1. `users` — Akun pengguna yang dapat login (`admin`, `petugas`).
-2. `categories` — Kategori buku (`hasMany` ke `books`).
-3. `books` — Koleksi buku (`belongsTo` `categories`, memuat `total_stock`, `available_stock`, `fine_per_day`, dan `cover_image`).
-4. `members` — Data anggota perpustakaan (`id`, `name`, `email`, `phone`, `address`, `timestamps`).
-5. `borrowings` — Transaksi sirkulasi peminjaman dan pengembalian (`belongsTo` `members` sebagai peminjam, `users` sebagai petugas/admin, dan `books`, memuat `late_days` & `fine_amount`).
-6. `system_settings` — Pengaturan konfigurasi perpustakaan termasuk tarif denda keterlambatan dan buku hilang.
+## Persyaratan Sistem
+
+Sebelum menjalankan proyek ini secara lokal, pastikan perangkat lunak berikut telah terinstal:
+
+- PHP >= 8.3 (disarankan PHP 8.4)
+- Composer >= 2.10
+- Web Server & Database (MySQL / MariaDB / SQLite via Laragon atau XAMPP)
+- Git
 
 ---
 
-## Cara Instalasi & Menjalankan Proyek
+## Struktur Database & Relasi
 
-1. **Clone repository ini:**
-   ```bash
-   git clone https://github.com/rahmann-syfr/perpustakaan-app.git
-   cd perpustakaan-app
-   ```
+Aplikasi menggunakan basis data relasional yang terdiri dari tabel-tabel utama berikut:
 
-2. **Install dependency PHP & Node.js:**
-   ```bash
-   composer install
-   npm install && npm run build
-   ```
+- `users`: Menyimpan data akun pengelola sistem beserta perannya (`admin` atau `petugas`).
+- `categories`: Menyimpan data kategori buku.
+- `books`: Menyimpan data buku dan jumlah stok, berelasi *belongsTo* dengan `categories`.
+- `members`: Menyimpan data anggota perpustakaan.
+- `borrowings`: Menyimpan data transaksi peminjaman dan pengembalian, berelasi dengan `members` (`member_id`), `books` (`book_id`), serta mencatat status (`borrowed` / `returned`) dan `return_date`.
 
-3. **Salin `.env`, generate key, dan jalankan migrasi + seeder:**
-   ```bash
-   cp .env.example .env
-   php artisan key:generate
-   php artisan migrate --seed
-   php artisan storage:link
-   php artisan serve
-   ```
+---
+
+## Langkah Instalasi dan Konfigurasi
+
+Ikuti tahapan berikut untuk menjalankan aplikasi di lingkungan lokal:
+
+1. **Clone repository**
+
+       git clone https://github.com/annissazh/perpustakaan-app
+       cd perpus_app
+
+2. **Instal seluruh dependensi Composer**
+
+       composer install
+
+3. **Salin file konfigurasi `.env` dan buat application key**
+
+       cp .env.example .env
+       php artisan key:generate
+
+4. **Sesuaikan konfigurasi database pada file `.env`**
+
+       DB_CONNECTION=mysql
+       DB_HOST=127.0.0.1
+       DB_PORT=3306
+       DB_DATABASE=perpus_app
+       DB_USERNAME=root
+       DB_PASSWORD=
+
+5. **Jalankan migrasi dan seeder database**
+
+       php artisan migrate --seed
+
+6. **Jalankan server pengembangan lokal**
+
+       php artisan serve
+
+   Buka browser dan akses alamat `http://127.0.0.1:8000`.
+
+---
+
+## Akun Demo Pengujian
+
+Gunakan akun berikut untuk masuk ke dalam sistem sesuai dengan hak akses masing-masing:
+
+| Role | Email | Password | Hak Akses |
+| :--- | :--- | :--- | :--- |
+| **Admin** | `admin@example.com` | `password` | Seluruh fitur + Kelola Pengguna |
+| **Petugas** | `petugas@example.com` | `password` | Operasional Perpustakaan |
+
+*(Catatan: Kredensial di atas hanya digunakan untuk keperluan demonstrasi dan pengujian lokal).*
+
+---
+
+## Ringkasan Skenario Pengujian (Test Case)
+
+Aplikasi telah melalui pengujian fungsional, validasi form, autentikasi/otorisasi, dan alur bisnis utama:
+
+| ID Test Case | Fitur | Skenario Pengujian | Hasil yang Diharapkan | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| `TC-AUTH-01` | Login | Memasukkan email dan password valid | Pengguna berhasil masuk ke dashboard | Pass |
+| `TC-AUTH-02` | Otorisasi | Petugas mengakses URL pengelolaan pengguna | Akses ditolak oleh server (403 Forbidden) | Pass |
+| `TC-VAL-01` | Validasi Form | Menyimpan form dengan input wajib kosong / stok negatif | Transaksi ditolak dan pesan validasi muncul | Pass |
+| `TC-BOR-01` | Peminjaman | Meminjam buku dengan jumlah <= stok tersedia | Transaksi tersimpan dan stok berkurang | Pass |
+| `TC-BOR-02` | Peminjaman | Meminjam buku melebihi stok tersedia | Transaksi ditolak dan stok tetap | Pass |
+| `TC-RET-01` | Pengembalian | Memproses pengembalian transaksi berstatus `borrowed` | Status menjadi `returned`, `return_date` terisi, stok bertambah | Pass |
+
+---
+
+## Screenshot Aplikasi
+
+### 1. Halaman Login
+![Halaman Login](screenshots/login.png)
+
+### 2. Dashboard
+![Dashboard](screenshots/dashboard.png)
+
+### 3. Pengelolaan Kategori
+![Halaman Kategori](screenshots/kategori.png)
+
+### 4. Pengelolaan Buku
+![Halaman Buku](screenshots/buku.png)
+
+### 5. Pengelolaan Anggota
+![Halaman Anggota](screenshots/anggota.png)
+
+### 6. Transaksi Peminjaman & Pengembalian
+![Halaman Peminjaman](screenshots/peminjaman.png)
+
+---
+
+## Tim Pengembang
+
+Proyek ini disusun untuk memenuhi tugas UAS mata kuliah **Pemrograman Web Framework (SYS61645)** — Program Studi S1 Sistem Informasi, Fakultas Ilmu Komputer, Universitas Singaperbangsa Karawang:
+
+- **Nama Anggota 1** — NPM
+- **Nama Anggota 2** — NPM
+- **Nama Anggota 3** — NPM
